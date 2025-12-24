@@ -1,0 +1,181 @@
+<!DOCTYPE html>
+<html lang="fa" dir="rtl">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>فرم پیام شب و روز</title>
+
+<style>
+:root{
+  --bg:#0b0f14;
+  --card:#121821;
+  --text:#fff;
+  --input:#1b2230;
+  --accent:linear-gradient(90deg,#00ff88,#00aaff);
+}
+.light{
+  --bg:#f2f4f8;
+  --card:#ffffff;
+  --text:#111;
+  --input:#e9ecf2;
+}
+
+*{box-sizing:border-box;font-family:tahoma}
+
+body{
+  margin:0;
+  background:var(--bg);
+  color:var(--text);
+  display:flex;
+  justify-content:center;
+  padding:20px;
+}
+
+.panel{
+  width:100%;
+  max-width:420px;
+  background:var(--card);
+  border-radius:18px;
+  padding:20px;
+  box-shadow:0 0 30px rgba(0,255,180,.15);
+}
+
+.toggle{
+  width:100%;
+  padding:12px;
+  border-radius:12px;
+  border:none;
+  background:var(--accent);
+  color:#000;
+  font-weight:bold;
+  cursor:pointer;
+  margin-bottom:20px;
+}
+
+h2{
+  text-align:center;
+  margin-bottom:20px;
+}
+
+input,select,textarea{
+  width:100%;
+  background:var(--input);
+  border:none;
+  border-radius:12px;
+  padding:12px;
+  color:var(--text);
+  margin-bottom:12px;
+  font-size:14px;
+}
+
+textarea{
+  resize:none;
+  height:100px;
+}
+
+.send{
+  background:var(--accent);
+  border:none;
+  border-radius:14px;
+  padding:14px;
+  width:100%;
+  font-size:16px;
+  font-weight:bold;
+  cursor:pointer;
+}
+
+.list{
+  margin-top:20px;
+  font-size:13px;
+  opacity:.85;
+}
+.msg{
+  background:rgba(255,255,255,.05);
+  border-radius:10px;
+  padding:10px;
+  margin-bottom:8px;
+}
+</style>
+</head>
+
+<body>
+<div class="panel">
+  <button class="toggle" onclick="toggleMode()">تغییر حالت شب / روز</button>
+
+  <h2>ارسال پیام</h2>
+
+  <input id="name" placeholder="اسم شما">
+  <input id="age" type="number" placeholder="سن">
+  
+  <select id="gender">
+    <option value="">جنسیت</option>
+    <option>مرد</option>
+    <option>زن</option>
+    <option>ترجیح می‌دهم نگویم</option>
+  </select>
+
+  <textarea id="message" placeholder="پیام شما"></textarea>
+
+  <button class="send" onclick="sendMessage()">ارسال</button>
+
+  <div class="list" id="messages"></div>
+</div>
+
+<script>
+const body=document.body;
+if(localStorage.getItem("mode")==="light") body.classList.add("light");
+
+function toggleMode(){
+  body.classList.toggle("light");
+  localStorage.setItem("mode",body.classList.contains("light")?"light":"dark");
+}
+
+function sendMessage(){
+  const name=nameInput.value=nameInput?.value;
+}
+
+const nameInput=document.getElementById("name");
+const ageInput=document.getElementById("age");
+const genderInput=document.getElementById("gender");
+const msgInput=document.getElementById("message");
+const list=document.getElementById("messages");
+
+function sendMessage(){
+  const name=nameInput.value.trim();
+  const age=ageInput.value.trim();
+  const gender=genderInput.value;
+  const msg=msgInput.value.trim();
+
+  if(!name||!age||!gender||!msg){
+    alert("همه فیلدها باید پر شوند");
+    return;
+  }
+  if(age<1||age>120){
+    alert("سن معتبر نیست");
+    return;
+  }
+
+  const data={name,age,gender,msg,time:new Date().toLocaleString("fa")};
+  const all=JSON.parse(localStorage.getItem("msgs")||"[]");
+  all.unshift(data);
+  localStorage.setItem("msgs",JSON.stringify(all));
+  render();
+  msgInput.value="";
+}
+
+function render(){
+  const all=JSON.parse(localStorage.getItem("msgs")||"[]");
+  list.innerHTML="";
+  all.forEach(m=>{
+    list.innerHTML+=`
+      <div class="msg">
+        <b>${m.name}</b> (${m.age} - ${m.gender})<br>
+        ${m.msg}<br>
+        <small>${m.time}</small>
+      </div>`;
+  });
+}
+render();
+</script>
+</body>
+</html>
